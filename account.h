@@ -28,10 +28,7 @@ struct Account {
     int rate;
 
     // Points to next account belonging to the same user.
-    Account *next_user_account;
-
-    // Points to the next account in the hash tables collision chain.
-    Account *next_hash_account;
+    Account *next_account;
 };
 
 // Forward declared frunctions.
@@ -39,13 +36,7 @@ void print_balance(int balance);
 void print_rate(int rate);
 void withdraw(Account *account, int withdraw_request);
 void deposit(Account *account, int deposit_amount);
-void ATM_fee(Account *accounnt, int fee);
-void overdraft_fee(Account *account, int fee);
-void monthly_maintenance_fee(Account *account, int fee);
-void compound_interest(Account *account, int compound_frequency);
 Account* add_account(Account *account);
 Account* read_account_file(char *account_info, int *num_accounts);
-Account* open_checking_account(int init_deposit, User* user);
-Account* open_savings_account(int init_deposit, User* user);
 
 #endif

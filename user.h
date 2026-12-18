@@ -27,6 +27,5 @@ User* sign_up(char *username, char *email, char *password);
 User* read_user_file(char *user_info, int *num_users);
 char* str_trim(char *str);
 void attach_account(User* user);
-char* gen_ID();
 
 #endif

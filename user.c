@@ -45,27 +45,6 @@ User* add_user(User *user) {
 }
 
 /*
- * Add a new user to the database from scratch. Use with function
- * add_user to complete this operation.
-**/
-User* sign_up(char *username, char *email, char *password) {
-	
-	// Inititate with an empty user.
-	User user = {0};
-
-	// Stores the new users info in the user struct.
-	strcpy(user.username, username);
-	strcpy(user.email, email);
-	strcpy(user.password, password);
-	strcpy(user.user_ID, gen_ID());
-
-	// Create and return pointer to new user.
-	User *new_user = &user;
-
-	return new_user;
-}
-
-/*
  * Reads a file containing infomration about users and stores it in a
  * dynamically alocated array of users.
 **/
@@ -114,7 +93,7 @@ User* read_user_file(char *user_info, int *num_users) {
     while(fgets(buffer, sizeof(buffer), file) != NULL) {
 
         // Removes all newline and carriage return from file.
-        buffer[strcspn(buffer, "\r\n")] = '\0';
+        str_trim(buffer);
 
         // Seperates the columns.
         char *username = strtok(buffer, ",");
@@ -222,31 +201,4 @@ char* str_trim(char *str) {
     // Locks in the size of the modified str and then returns it.
     *(end + 1) = '\0';
     return str;
-}
-
-/*
- * Generates a unique ID. Does not attach ID to a user.
-**/
-char* gen_ID() {
-
-	// Allocate memeory for the ID
-	char *ID = malloc(sizeof(char) * ID_LENGTH);
-
-    // Random number generator.
-    srand(time(NULL));
-    int rand_num = rand() % 10;
-    char ran_char_num = (char)rand_num;
-
-    // Initializes first digit to 1.
-    ID[0] = '1';
-
-	// Fills the ID with numbers.
-	for(int i = 1; i < ID_LENGTH - 1; i++) {
-		ID[i] = ran_char_num;
-	}
-
-    // Free memory.
-    free(ID);
-
-	return ID;
 }

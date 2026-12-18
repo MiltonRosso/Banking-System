@@ -21,31 +21,6 @@ User* hash_table[TABLE_SIZE];
 Account* ID_hash_table[TABLE_SIZE];
 
 /*
- * From scratch implimentation of the MurmurHash3 function.
-**/
-unsigned int murmur_hash3() {
-
-    // Seperate input into blocks of four bytes.
-    unsigned int hash_value = 0;
-
-    // Multiply by a constant.
-
-
-    // Change bit posiions by ritating to the left.
-
-
-    // Multiply by another constant.
-
-
-    // XOR into running hash.
-
-
-    return hash_value;
-}
-
-
-
-/*
  * Hash function
 **/
 unsigned int hash(char *str) {
@@ -56,7 +31,7 @@ unsigned int hash(char *str) {
 
     for(int i = 0; i < length; i++) {
         hash_value += str[i];
-        hash_value *= 31 * i + 1;
+        hash_value *= 17 * (i + 1);
         hash_value = (hash_value * str[i]) % TABLE_SIZE;
     }
 
@@ -213,7 +188,7 @@ bool hash_ID_insert(Account* account) {
     int index = hash(account->user_ID);
 
     // Links account to existing chain.
-    account->next_hash_account = ID_hash_table[index];
+    account->next_account = ID_hash_table[index];
 
     // Makes account the first element in the chain.
     ID_hash_table[index] = account;
@@ -245,22 +220,22 @@ Account* hash_ID_delete(char *str) {
 
             // If account is the first element.
             if(previous == NULL) {
-                ID_hash_table[index] = current->next_hash_account;
+                ID_hash_table[index] = current->next_account;
             }
 
             // If account is somewhere else in the chain.
             else {
-                previous->next_hash_account = current->next_hash_account;
+                previous->next_account = current->next_account;
             }
 
             // Disconnects deleted account from chain.
-            current->next_hash_account = NULL;
+            current->next_account = NULL;
 
             return current;
         }
 
         previous = current;
-        current = current->next_hash_account;
+        current = current->next_account;
     }
 
     return NULL;
@@ -288,7 +263,7 @@ Account* hash_ID_lookup(char *str) {
             return current;
         }
 
-        current = current->next_hash_account;
+        current = current->next_account;
     }
 
     return NULL;

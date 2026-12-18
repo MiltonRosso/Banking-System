@@ -36,6 +36,15 @@ void print_rate(int rate) {
 }
 
 /*
+ * Prints the interest earned from the 1000 format to the $10.00 format.
+**/
+void print_interest_earned(int interest) {
+    int dollar_amount = interest / 100;
+    int cent_amount = interest % 100;
+    printf("$%d.%d", dollar_amount, cent_amount);
+}
+
+/*
  * Handles withdraws and deposits of money for accounts.
 **/
 void withdraw(Account *account, int withdraw_request) {
@@ -44,40 +53,6 @@ void withdraw(Account *account, int withdraw_request) {
 
 void deposit(Account *account, int deposit_amount) {
     account->balance += deposit_amount;
-}
-
-/*
- * Functions that acivate a fee, reducing the balance of an
- * new_account->
-**/
-void overdraft_fee(Account *account, int fee) {
-    account->balance -= fee;
-}
-
-void ATM_fee(Account *account, int fee) {
-    account->balance -= fee;
-}
-
-void monthly_maintenance_fee(Account *account, int fee) {
-    account->balance -= fee;
-}
-
-/*
- * Compound interest based on its current rate.
-**/
-void compound_interest(Account *account, int compound_frequency) {
-    int interest = (account->rate * account->balance) / (compound_frequency * 10000);
-    account->balance = account->balance + interest;
-    account->interest_this_month = interest;
-}
-
-/*
- * Prints the interest earned from the 1000 format to the $10.00 format.
-**/
-void print_interest_earned(int interest) {
-    int dollar_amount = interest / 100;
-    int cent_amount = interest % 100;
-    printf("$%d.%d", dollar_amount, cent_amount);
 }
 
 /*
@@ -103,8 +78,8 @@ Account* add_account(Account *account) {
     *new_account = *account;
 
     // Resets the directional pointers.
-    new_account->next_hash_account = NULL;
-    new_account->next_user_account = NULL;
+    new_account->next_account = NULL;
+    new_account->next_account = NULL;
 
     return new_account;
 }
@@ -157,7 +132,7 @@ Account* read_account_file(char *account_info, int *num_accounts) {
     while(fgets(buffer, sizeof(buffer), file) != NULL) {
 
         // Removes all newline and carriage return from file.
-        buffer[strcspn(buffer, "\r\n")] = '\0';
+        str_trim(buffer);
 
         // Seperates the columns.
         char *account_number = strtok(buffer, ",");
@@ -232,8 +207,8 @@ Account* read_account_file(char *account_info, int *num_accounts) {
         char first_letter = account_type[0];
         temp_account.account_type = first_letter;
 
-        temp_account.next_hash_account = NULL;
-        temp_account.next_user_account = NULL;
+        temp_account.next_account = NULL;
+        temp_account.next_account = NULL;
 
         // Stores temp Account in array.
         accounts[num_of_accounts] = temp_account;
@@ -252,128 +227,4 @@ Account* read_account_file(char *account_info, int *num_accounts) {
     }
 
     return accounts;
-}
-
-/*
- * Randomly generates an account number
-**/
-char* gen_account_num() {
-
-	// Allocate memeory for the number
-	char *account_num = malloc(ACCOUNT_NUM + 1);
-
-    // Checks to see if malloc didn't worked.
-    if(account_num == NULL) {
-        return NULL;
-    }
-
-    // Initializes first digit to 1.
-    account_num[0] = '1';
-
-	// Randomly fills account number.
-	for(int i = 1; i < ACCOUNT_NUM - 1; i++) {
-		account_num[i] = '0' + rand() % 10;
-	}
-
-    account_num[ACCOUNT_NUM] = '\0';
-
-	return account_num;
-}
-
-/*
- * Creates a new checking account and attaches it to the user who opened it.
-**/
-Account* open_checking_account(int init_deposit, User* user) {
-
-    // Checks input.
-    if(user == NULL) {
-        return NULL;
-    }
-
-	// Inititate with an empty new_account.
-	Account *new_account = malloc(sizeof(Account));
-
-    // Checks if malloc worked.
-    if(new_account == NULL) {
-        return NULL;
-    }
-
-    // Checks if account number was generated.
-    char *account_num = gen_account_num();
-
-    if(account_num == NULL) {
-        free(new_account);
-        return NULL;
-    }
-
-	// Stores the new users info in the user struct.
-	strcpy(new_account->account_number, gen_account_num());
-	free(account_num);
-    
-    strcpy(new_account->routing_num, ROUTING_NUM);
-	strcpy(new_account->user_ID, user->user_ID);
-
-	new_account->account_type = 'c';
-    new_account->overdraft_fee = 1500;
-    new_account->ATM_fee = 500;
-    new_account->monthly_maintenance_fee = 300;
-    new_account->interest_this_month = 0;
-    new_account->rate = 15;
-    new_account->balance = init_deposit;
-    new_account->next_user_account = user->account;
-
-    // Attaches the account to the current user.
-    user->account = NULL;
-    user->account = new_account;
-
-    return new_account;
-}
-
-/*
- * Creates a new saving account and attaches it to the user who opened it.
-**/
-Account* open_savings_account(int init_deposit, User* user) {
-
-    // Checks input.
-    if(user == NULL) {
-        return NULL;
-    }
-
-	// Inititate with an empty new_account.
-	Account *new_account = malloc(sizeof(Account));
-
-    // Checks if malloc worked.
-    if(new_account == NULL) {
-        return NULL;
-    }
-
-    // Checks if account number was generated.
-    char *account_num = gen_account_num();
-
-    if(account_num == NULL) {
-        free(new_account);
-        return NULL;
-    }
-
-	// Stores the new users info in the user struct.
-	strcpy(new_account->account_number, gen_account_num());
-	free(account_num);
-    
-    strcpy(new_account->routing_num, ROUTING_NUM);
-	strcpy(new_account->user_ID, user->user_ID);
-
-	new_account->account_type = 's';
-    new_account->overdraft_fee = 1500;
-    new_account->ATM_fee = 500;
-    new_account->monthly_maintenance_fee = 300;
-    new_account->interest_this_month = 0;
-    new_account->rate = 300;
-    new_account->balance = init_deposit;
-    new_account->next_user_account = user->account;
-
-    // Attaches the account to the current user.
-    user->account = NULL;
-    user->account = new_account;
-
-    return new_account;
 }
