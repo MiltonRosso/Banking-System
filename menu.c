@@ -37,11 +37,10 @@ void display_menu() {
 		// Asks the user to input their username and password
 		printf("Username: ");
 		fgets(username, sizeof(username), stdin);
-		printf("\n");
 
 		printf("Password: ");
 		fgets(password, sizeof(password), stdin);
-		printf("\n\n");
+		printf("=============================\n");
 
 		// Trims strings.
 		str_trim(username);
@@ -52,14 +51,24 @@ void display_menu() {
 				
 			// Loops through menu selection.
 			while(1) {
+
+				// User input.
 				char menu_selection[3];
 
 				// Asks the user if they want to see their bank accounts or account details.
 				printf("What would you like to see:\n");
 				printf("User Details [u]\n");
 				printf("View Accounts [a]\n");
-				fgets(menu_selection, sizeof(menu_selection), stdin);
+
+				// Scanf is used for input here to avoid whitesapce.
+				scanf("%s", menu_selection);
 				printf("\n");
+				
+				//fgets(menu_selection, sizeof(menu_selection), stdin);
+				//printf("\n");
+
+				// Trims menu selection.
+				str_trim(menu_selection);
 
 				// Shows account details.
 				if(menu_selection[0] == 'u' || menu_selection[0] == 'U') {
@@ -122,11 +131,15 @@ void display_menu() {
 					}
 
 					continue;
-				}
+				} 
 				
-				// If view_selection input was invalid.
-				printf("ERROR: Invalid input.\n\n");
-				continue;
+				// Takes user to the menu.
+				else {
+				
+					// If view_selection input was invalid.
+					printf("ERROR: Invalid input.\n\n");
+					continue;
+				}
 			}
 		}
 
