@@ -20,7 +20,7 @@
 /*
  * Prints the current balance from the 1000 format to the $10.00 format.
 **/
-void print_balance(int balance) {
+void print_money(int balance) {
     int dollar_amount = balance / 100;
     int cent_amount = balance % 100;
     printf("$%d.%02d\n", dollar_amount, cent_amount);
@@ -227,4 +227,52 @@ Account* read_account_file(char *account_info, int *num_accounts) {
     }
 
     return accounts;
+}
+
+/*
+ * Puts all account information back into CSV file.
+**/
+bool write_account_file(char *filename, Account *accounts, int num_accounts) {
+
+    // Checks arguments.
+    if(filename == NULL || accounts == NULL || num_accounts < 0) {
+        return false;
+    }
+
+    // Opens the CSV file in write mode.
+    FILE *file = fopen(filename, "w");
+
+    // Sees of file opened.
+    if(file == NULL) {
+        fclose(file);
+        return false;
+    }
+
+    // Writes the first line of file (column names).
+    fprintf(file, "account_number,routing_num,balance,user_ID,account_type,overdraft_fee,ATM_fee,monthly_maintenance_fee,interest_this_month,rate\n");
+
+    // Writes every account into the CSV.
+    for(int i = 0; i < num_accounts; i++) {
+
+        fprintf(file, "%s,%s,%d,%s,%c,%d,%d,%d,%d,%d\n",
+            accounts[i].account_number,
+            accounts[i].routing_num,
+            accounts[i].balance,
+            accounts[i].user_ID,
+            accounts[i].account_type,
+            accounts[i].overdraft_fee,
+            accounts[i].ATM_fee,
+            accounts[i].monthly_maintenance_fee,
+            accounts[i].interest_this_month,
+            accounts[i].rate
+        );
+    }
+
+    // Checks for a writing error.
+    bool success = (ferror(file) == 0);
+    if(fclose(file) != 0) {
+        return false;
+    }
+
+    return success;
 }

@@ -32,11 +32,12 @@ struct Account {
 };
 
 // Forward declared frunctions.
-void print_balance(int balance);
+void print_money(int balance);
 void print_rate(int rate);
 void withdraw(Account *account, int withdraw_request);
 void deposit(Account *account, int deposit_amount);
 Account* add_account(Account *account);
 Account* read_account_file(char *account_info, int *num_accounts);
+bool write_account_file(char *filename, Account *accounts, int num_accounts);
 
 #endif

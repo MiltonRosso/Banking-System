@@ -13,17 +13,14 @@
 #include <string.h>
 #include <ctype.h>
 #include "menu.h"
+#include "account.h"
 #include "user.h"
 #include "hash.h"
 
 /*
  * The menu is what the user intteracts with.
 **/
-void display_menu() {
-	
-	// Dynamically alocated memory for when the user creates an account or opens and account.
-	User *users = malloc(sizeof(User));
-	Account *accounts = malloc(sizeof(Account));
+void display_menu(char *account_filename, Account *accounts, int num_accounts) {
 
 	// User enters their information.
 	char username[MAX_NAME];
@@ -56,16 +53,14 @@ void display_menu() {
 				char menu_selection[3];
 
 				// Asks the user if they want to see their bank accounts or account details.
-				printf("What would you like to see:\n");
+				printf("What would you like to do:\n");
 				printf("User Details [u]\n");
 				printf("View Accounts [a]\n");
+				printf("Make a Deposit [d]\n");
 
 				// Scanf is used for input here to avoid whitesapce.
 				scanf("%s", menu_selection);
 				printf("\n");
-				
-				//fgets(menu_selection, sizeof(menu_selection), stdin);
-				//printf("\n");
 
 				// Trims menu selection.
 				str_trim(menu_selection);
@@ -73,12 +68,12 @@ void display_menu() {
 				// Shows account details.
 				if(menu_selection[0] == 'u' || menu_selection[0] == 'U') {
 
-					User *user = hash_lookup(username);
+					User *temp = hash_lookup(username);
 
 					// Prints all of the details of the user.
 					printf("------------------------\n");
-					printf("Username: %s\n", user->username);
-					printf("Email: %s\n", user->email);
+					printf("Username: %s\n", temp->username);
+					printf("Email: %s\n", temp->email);
 					printf("------------------------\n\n");
 
 					// Reset the user selection.
@@ -90,48 +85,69 @@ void display_menu() {
 				// Displays users accounts and their balance, and other details.
 				else if(menu_selection[0] == 'a' || menu_selection[0] == 'A') {
 							
-					User *user = hash_lookup(username);
+					// Displays all accounts of the user.
+					User *temp = hash_lookup(username);
+					view_accounts(temp);
 
-					// Initiates to first account.
-					Account *current = user->account;
+					// Takes user back to menu.
+					continue;
+				}
 
-					// Prints details of all accounts.
+				// Makes a deposite
+				else if(menu_selection[0] == 'd' || menu_selection[0] == 'D') {
+					
+					// stores user input.
+					char account_num[ACCOUNT_NUM];
+					char deposit_cents[100];
+					
+					User *temp = hash_lookup(username);
+					Account *current = temp->account;
+
+					// Takes user input.
+					printf("Enter Account Number: ");
+					scanf("%s", account_num);
+					printf("Enter Deposit (ex. 10.50): ");
+					scanf("%s", deposit_cents);
+
+					// Trims strings of whitespace.
+					str_trim(account_num);
+					str_trim(deposit_cents);
+
+					// Converts deposit to an integer.
+					char *dollar_amount = strtok(deposit_cents, ".");
+					char *cent_amount = strtok(NULL, ".");
+
+					int int_dollar_amount = strtol(dollar_amount, NULL, 10);
+					int int_cent_amount = strtol(cent_amount, NULL, 10);
+
+					int int_deposit = (int_dollar_amount * 100) + int_cent_amount;
+
+					// Finds correct account.
 					while(current != NULL) {
-							
-						// Prints the balance.
-						printf("-------- BALANCE --------\n");
-						print_balance(current->balance);
-						printf("Interest Earned This Month\n");
-						print_balance(current->interest_this_month);
-						printf("\n");
 
-						// Prints the Fees.
-						printf("--------- FEES ----------\nATM Fee: ");
-						print_rate(current->ATM_fee);
-						printf("Overdraft Fee: \n");
-						print_rate(current->overdraft_fee);
-						printf("Monthly Maintenance Fee: \n");
-						print_rate(current->monthly_maintenance_fee);
-						printf("Interest Rate: \n");
-						print_rate(current->rate);
-
-						// Prints the info.
-						printf("------------ INFO --------\n");
-						if(current->account_type == 'c') {
-							printf("Account Type: Checking Account\n");
-						} else if(current->account_type == 's') {
-							printf("Account Type: Savings Account\n");
+						if(current->account_number != account_num) {
+							break;
 						}
-						printf("Account Number: %s\n", current->account_number);
-						printf("Routing Number: %s\n", current->routing_num);
-						printf("-------------------------\n\n");
 
-						// Points to next account.
 						current = current->next_account;
 					}
 
-					continue;
-				} 
+					// Updates account balance.
+   					deposit(current, int_deposit);
+
+				    // Saves the updated accounts.
+				    if(write_account_file(account_filename, accounts, num_accounts)) {
+
+			        	printf("\nDeposit successful!\n");
+			    	    printf("New balance: ");
+				        print_money(current->balance);
+				        printf("\n");
+
+				    } else {
+
+				        printf("ERROR: Could not save account information.\n\n");
+				    }
+				}
 				
 				// Takes user to the menu.
 				else {
@@ -164,4 +180,47 @@ bool verify_login(char *username, char *password) {
 	}
 
 	return false;
+}
+
+/*
+ * Displays all accounts of a specific user.
+**/
+void view_accounts(User *user) {
+
+	// Initiates to first account.
+	Account *current = user->account;
+
+	// Prints details of all accounts.
+	while(current != NULL) {
+							
+		// Prints the balance.
+		printf("-------- BALANCE --------\n");
+		print_money(current->balance);
+		printf("Interest Earned This Month\n");
+		print_money(current->interest_this_month);
+
+		// Prints the Fees.
+		printf("--------- FEES ----------\nATM Fee: ");
+		print_money(current->ATM_fee);
+		printf("Overdraft Fee: ");
+		print_money(current->overdraft_fee);
+		printf("Monthly Maintenance Fee: ");
+		print_money(current->monthly_maintenance_fee);
+		printf("Interest Rate: ");
+		print_rate(current->rate);
+
+		// Prints the info.
+		printf("------------ INFO --------\n");
+		if(current->account_type == 'c') {
+			printf("Account Type: Checking Account\n");
+		} else if(current->account_type == 's') {
+			printf("Account Type: Savings Account\n");
+		}
+		printf("Account Number: %s\n", current->account_number);
+		printf("Routing Number: %s\n", current->routing_num);
+		printf("-------------------------\n\n");
+
+		// Points to next account.
+		current = current->next_account;
+	}
 }

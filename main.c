@@ -73,7 +73,7 @@ int main(int argc, char **argv) {
     }
 
     // Displays the menu that the user to interact with.
-    display_menu();
+    display_menu(argv[2], accounts, num_accounts);
 
     // Closes files and frees data.
     free(users);

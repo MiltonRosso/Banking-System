@@ -6,13 +6,6 @@
 // Hash table size
 #define TABLE_SIZE 100000
 
-// MurmurHash3 constants.
-#define FIRST_MULTIPLY 0xcc9e2d51
-#define SECOND_MULTIPLY 0x1b873593
-#define MORE_MULTIPLY 5
-#define Rotate_15 15
-#define Rotate_13 13
-
 typedef struct User User;
 typedef struct Account Account;
 
