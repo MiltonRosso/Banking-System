@@ -2,7 +2,7 @@
  * ========================= File Description: =========================
  * Contains functions which are responsible for the creation of new 
  * accounts into the database through import of spreadsheets. Also
- * performs transactions, activaes fees and compounds interest.
+ * handles deposits.
  * =====================================================================
 **/
 
@@ -221,19 +221,19 @@ bool write_account_file(char *filename, Account *accounts, int num_accounts) {
     fprintf(file, "account_number,routing_num,balance,user_ID,account_type,overdraft_fee,ATM_fee,monthly_maintenance_fee,interest_this_month,rate\n");
 
     // Writes every account into the CSV.
-    for(int i = 0; i < num_accounts; i++) {
+    for(Account *temp = accounts; temp < accounts + num_accounts; temp++) {
 
         fprintf(file, "%s,%s,%d,%s,%c,%d,%d,%d,%d,%d\n",
-            accounts[i].account_number,
-            accounts[i].routing_num,
-            accounts[i].balance,
-            accounts[i].user_ID,
-            accounts[i].account_type,
-            accounts[i].overdraft_fee,
-            accounts[i].ATM_fee,
-            accounts[i].monthly_maintenance_fee,
-            accounts[i].interest_this_month,
-            accounts[i].rate
+            temp->account_number,
+            temp->routing_num,
+            temp->balance,
+            temp->user_ID,
+            temp->account_type,
+            temp->overdraft_fee,
+            temp->ATM_fee,
+            temp->monthly_maintenance_fee,
+            temp->interest_this_month,
+            temp->rate
         );
     }
 

@@ -1,8 +1,7 @@
 /* 
  * ========================= File Description: =========================
  * Contains functions which are responsible for the creation of new 
- * users into the database. Either through bulk import of spreadsheets,
- * or through the creation of an individual user.
+ * users into the database through import of spreadsheets.
  * =====================================================================
 **/
 
@@ -149,7 +148,7 @@ void attach_account(User* user) {
 }
 
 /*
- * Removes whitespace from the end of a string. Then returns the trimmed
+ * Removes whitespace from the start and end of a string. Then returns the trimmed
  * string.
 **/
 char* str_trim(char *str) {

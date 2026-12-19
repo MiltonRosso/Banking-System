@@ -9,6 +9,7 @@
 
 
 #include <stdio.h>
+#include <stdbool.h>
 #include <stdlib.h>
 #include <string.h>
 #include "menu.h"
@@ -24,8 +25,8 @@
 void display_menu(char *account_filename, Account *accounts, int num_accounts) {
 
 	// Stores users input.
-	char username[MAX_NAME];
-	char password[MAX_PASSWORD];
+	char username[MAX_NAME + 1];
+	char password[MAX_PASSWORD + 1];
 	char menu_selection[3];
 
 	// Loops through the login menu.
@@ -59,10 +60,10 @@ void display_menu(char *account_filename, Account *accounts, int num_accounts) {
 				printf("View Accounts [a]\n");
 				printf("Make a Deposit [d]\n");
 				printf("Back to login [l]\n");
-				printf("Quit [q]");
+				printf("Quit [q]\n");
 
 				// Scanf is used for input here to avoid whitesapce.
-				scanf("%s", menu_selection);
+				scanf("%2s", menu_selection);
 				printf("\n");
 
 				// Trims menu selection.
@@ -100,7 +101,7 @@ void display_menu(char *account_filename, Account *accounts, int num_accounts) {
 				else if(menu_selection[0] == 'd' || menu_selection[0] == 'D') {
 					
 					// stores user input.
-					char account_num[ACCOUNT_NUM];
+					char account_num[ACCOUNT_NUM + 1];
 					char deposit_cents[100];
 					
 					User *temp = hash_lookup(username);
@@ -108,7 +109,7 @@ void display_menu(char *account_filename, Account *accounts, int num_accounts) {
 
 					// Takes user input.
 					printf("Enter Account Number: ");
-					scanf("%s", account_num);
+					scanf("%11s", account_num);
 					printf("Enter Deposit (ex. 10.50): ");
 					scanf("%s", deposit_cents);
 
@@ -120,6 +121,12 @@ void display_menu(char *account_filename, Account *accounts, int num_accounts) {
 					char *dollar_amount = strtok(deposit_cents, ".");
 					char *cent_amount = strtok(NULL, ".");
 
+					// Checks for wrong inputs.
+					if(cent_amount == NULL || dollar_amount == NULL) {
+						printf("ERROR: invalid input.\n\n");
+						continue;
+					}
+
 					int int_dollar_amount = strtol(dollar_amount, NULL, 10);
 					int int_cent_amount = strtol(cent_amount, NULL, 10);
 
@@ -128,7 +135,7 @@ void display_menu(char *account_filename, Account *accounts, int num_accounts) {
 					// Finds correct account.
 					while(current != NULL) {
 
-						if(current->account_number != account_num) {
+						if(strcmp(current->account_number, account_num) == 0) {
 							break;
 						}
 
@@ -208,6 +215,11 @@ void view_accounts(User *user) {
 
 	// Initiates to first account.
 	Account *current = user->account;
+
+	// Checks if current is NULL.
+	if(current == NULL) {
+		return;
+	}
 
 	// Prints details of all accounts.
 	while(current != NULL) {
