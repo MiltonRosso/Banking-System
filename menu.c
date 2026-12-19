@@ -11,20 +11,22 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-#include <ctype.h>
 #include "menu.h"
 #include "account.h"
 #include "user.h"
 #include "hash.h"
 
 /*
- * The menu is what the user intteracts with.
+ * The menu is what the user intteracts with. The arguements are a
+ * file, an aray of account structs, and the number of accounts in
+ * the array, stored as an integer.
 **/
 void display_menu(char *account_filename, Account *accounts, int num_accounts) {
 
-	// User enters their information.
+	// Stores users input.
 	char username[MAX_NAME];
 	char password[MAX_PASSWORD];
+	char menu_selection[3];
 
 	// Loops through the login menu.
 	while(1) {
@@ -49,14 +51,15 @@ void display_menu(char *account_filename, Account *accounts, int num_accounts) {
 			// Loops through menu selection.
 			while(1) {
 
-				// User input.
-				char menu_selection[3];
+				
 
 				// Asks the user if they want to see their bank accounts or account details.
 				printf("What would you like to do:\n");
 				printf("User Details [u]\n");
 				printf("View Accounts [a]\n");
 				printf("Make a Deposit [d]\n");
+				printf("Back to login [l]\n");
+				printf("Quit [q]");
 
 				// Scanf is used for input here to avoid whitesapce.
 				scanf("%s", menu_selection);
@@ -148,6 +151,16 @@ void display_menu(char *account_filename, Account *accounts, int num_accounts) {
 				        printf("ERROR: Could not save account information.\n\n");
 				    }
 				}
+
+				// Brings the user back to the login page.
+				else if(menu_selection[0] == 'l' || menu_selection[0] == 'L') {
+					break;
+				}
+
+				// Gets the user out of the menu.
+				else if(menu_selection[0] == 'q' || menu_selection[0] == 'Q') {
+					return;
+				}
 				
 				// Takes user to the menu.
 				else {
@@ -158,16 +171,22 @@ void display_menu(char *account_filename, Account *accounts, int num_accounts) {
 				}
 			}
 		}
+		
+		// If invalid username or password was entered.
+		else {
 
-		// If the username or password don't match.
-		printf("ERROR: Username or Password invalid.\n\n");
+			printf("ERROR: Username or Password invalid.\n\n");
+			continue;
+		}
+
 		continue;
 	}
 }
 
 /*
  * Checks to see if the username matches an existing password in the
- * database.
+ * database. Takes a username and password, returning true if they
+ * match a single user struct in the hash table.
 **/
 bool verify_login(char *username, char *password) {
 	

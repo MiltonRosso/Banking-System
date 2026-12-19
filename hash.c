@@ -1,14 +1,13 @@
 /* 
  * ========================= File Description: =========================
  * Contains functions which are responsible for the creation of hash
- * tables. So creating a table, initializing it, as well as select,
- * deleted and pull data from the hash table.
+ * tables. Creating a table, initializing it, as well as select, deleted
+ * and pull data from the hash table.
  * =====================================================================
 **/
 
 #include <stdio.h>
 #include<stdint.h>
-#include <stdlib.h>
 #include <string.h>
 #include <stdint.h>
 #include <stdbool.h>
@@ -21,7 +20,8 @@ User* hash_table[TABLE_SIZE];
 Account* ID_hash_table[TABLE_SIZE];
 
 /*
- * Hash function
+ * Hash function that takes in a string and returns an integer, an
+ * index in the hash table.
 **/
 unsigned int hash(char *str) {
 
@@ -48,7 +48,7 @@ void init_hash_table() {
 }
 
 /*
- * Prints hash table in order of indexes.
+ * Prints hash table in order of indices.
 **/
 void print_table() {
 
@@ -67,8 +67,8 @@ void print_table() {
 }
 
 /*
- * Puts a user into the nearest empty slot in the hash table
- * using the linear probing method.
+ * Takes a user and puts it into the nearest empty slot in the
+ * hash table using the linear probing method.
 **/
 bool hash_insert(User *ptr) {
 
@@ -94,7 +94,9 @@ bool hash_insert(User *ptr) {
 }
 
 /*
- * Removes a user from the hash table.
+ * Searches for a user based on their username, then removes 
+ * said user from the hash table, returning the pointer to
+ * the user.
 **/
 User* hash_delete(char *str) {
 
@@ -116,7 +118,8 @@ User* hash_delete(char *str) {
 }
 
 /*
- * Finds a user by their username.
+ * Finds a user by their username, then returns a pointer to
+ * said user.
 **/
 User* hash_lookup(char *str) {
 

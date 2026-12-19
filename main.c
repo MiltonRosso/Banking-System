@@ -24,13 +24,14 @@
 #include <stdlib.h>
 #include <time.h>
 #include <stdbool.h>
-#include <string.h>
-#include <ctype.h>
 #include "user.h"
 #include "account.h"
 #include "menu.h"
 #include "hash.h"
 
+/*
+ * Main function that takes a user file and an account file.
+**/
 int main(int argc, char **argv) {
 
     // Checks if exactly two arguments were put in.
@@ -49,8 +50,10 @@ int main(int argc, char **argv) {
     Account *accounts = read_account_file(argv[2], &num_accounts);
 
     // Tests to see if the file was uploaded.
-    if(users == NULL) {
+    if(users == NULL || accounts == NULL) {
         printf("Failed to read users from file.\n");
+        free(users);
+        free(accounts);
         return 1;
     }
 

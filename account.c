@@ -1,8 +1,7 @@
 /* 
  * ========================= File Description: =========================
  * Contains functions which are responsible for the creation of new 
- * accounts into the database. Either through bulk import of
- * spreadsheets, or through the creation of an individual new_account-> Also
+ * accounts into the database through import of spreadsheets. Also
  * performs transactions, activaes fees and compounds interest.
  * =====================================================================
 **/
@@ -10,15 +9,14 @@
 #include <stdio.h>
 #include <stdbool.h>
 #include <stdlib.h>
-#include <ctype.h>
 #include <string.h>
 #include <stdint.h>
-#include <time.h>
 #include "account.h"
 #include "user.h"
 
 /*
- * Prints the current balance from the 1000 format to the $10.00 format.
+ * Prints the current integer balance from the 1000 format to the $10.00
+ * format.
 **/
 void print_money(int balance) {
     int dollar_amount = balance / 100;
@@ -45,48 +43,17 @@ void print_interest_earned(int interest) {
 }
 
 /*
- * Handles withdraws and deposits of money for accounts.
+ * Handles deposits to accounts. Takes an account and the amount to be
+ * deposited.
 **/
-void withdraw(Account *account, int withdraw_request) {
-    account->balance -= withdraw_request;
-}
-
 void deposit(Account *account, int deposit_amount) {
     account->balance += deposit_amount;
 }
 
 /*
- * Takes all the details needed to make a Account and then Adds a Account
- * to an array of Accounts.
-**/
-Account* add_account(Account *account) {
-
-    // See if the argument points to anything.
-    if(account == NULL) {
-        return NULL;
-    }
-
-    // Dynamically allocates memory for the new_Account->
-    Account *new_account = malloc(sizeof(Account));
-
-    // Verifies memory was allocated.
-    if(new_account == NULL) {
-        return NULL;
-    }
-
-    // Stores a copy of the original new_Account->
-    *new_account = *account;
-
-    // Resets the directional pointers.
-    new_account->next_account = NULL;
-    new_account->next_account = NULL;
-
-    return new_account;
-}
-
-/*
  * Reads a file containing infomration about Accounts and stores it in a
- * dynamically alocated array of Accounts.
+ * dynamically alocated array of Accounts. Also takes an integer pointer
+ * that is quickly initialized to 0.
 **/
 Account* read_account_file(char *account_info, int *num_accounts) {
 
@@ -230,7 +197,9 @@ Account* read_account_file(char *account_info, int *num_accounts) {
 }
 
 /*
- * Puts all account information back into CSV file.
+ * Puts all account information back into CSV file. Takes a
+ * file, array of account structs and an integer representing
+ * the total number of accounts in the array.
 **/
 bool write_account_file(char *filename, Account *accounts, int num_accounts) {
 

@@ -18,37 +18,9 @@
 #include "hash.h"
 
 /*
- * Reallocs
-**/
-User* add_user(User *user) {
-
-    // See if the argument points to anything.
-    if(user == NULL) {
-        return NULL;
-    }
-
-    // Dynamically allocates memory for the user.
-    User *new_user = malloc(sizeof(User));
-
-    // Verifies memory was allocated.
-    if(new_user == NULL) {
-        return NULL;
-    }
-
-    // Stores a copy of the original user.
-    *new_user = *user;
-
-    // Resets the directional pointer.
-    new_user->account = NULL;
-
-    return new_user;
-}
-
-/*
  * Reads a file containing infomration about users and stores it in a
  * dynamically alocated array of users.
 **/
-
 User* read_user_file(char *user_info, int *num_users) {
 
     // Checks arguments.
@@ -177,8 +149,8 @@ void attach_account(User* user) {
 }
 
 /*
- * Removes whitespace from the beginning and end of a string. Then returns
- * the trimmed string.
+ * Removes whitespace from the end of a string. Then returns the trimmed
+ * string.
 **/
 char* str_trim(char *str) {
 
